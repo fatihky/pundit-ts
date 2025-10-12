@@ -1,9 +1,9 @@
-import type { Prisma } from "@prisma/client";
-import { punditMatchNothing, PunditPolicy } from "pundit-ts";
-import { Post } from "../entities/Post";
-import type { PolicyContext } from "./policy-context";
+import type { Prisma } from '@prisma/client';
+import { punditMatchNothing, PunditPolicy } from 'pundit-ts';
+import { Post } from '../entities/Post';
+import type { PolicyContext } from './policy-context';
 
-export type PostActions = "create" | "update";
+export type PostActions = 'create' | 'update';
 
 export class PostPolicy extends PunditPolicy<
   PolicyContext,
@@ -17,9 +17,9 @@ export class PostPolicy extends PunditPolicy<
 
   authorize(context: PolicyContext, post: Post, action: PostActions): boolean {
     switch (action) {
-      case "create":
+      case 'create':
         return context.actor?.isAdmin || post.authorId === context.actor?.id;
-      case "update":
+      case 'update':
         return context.actor?.isAdmin || post.authorId === context.actor?.id;
     }
   }

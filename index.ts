@@ -8,7 +8,7 @@
  * This serves the same purpose of ActiveRecord's `none` query method.
  * See: https://apidock.com/rails/v7.1.3.4/ActiveRecord/QueryMethods/none
  */
-export const punditMatchNothing: unique symbol = Symbol("punditMatchNothing");
+export const punditMatchNothing: unique symbol = Symbol('punditMatchNothing');
 
 export type PunditMatchNothing = typeof punditMatchNothing;
 
@@ -54,10 +54,10 @@ export abstract class PunditPolicy<
    * Unlike the filter() method, this method is not required to be implemented.
    */
   filterFor(
-    context: Context,
-    action: Actions,
+    _context: Context,
+    _action: Actions,
   ): Promise<FilterFor | typeof punditMatchNothing> {
-    throw new Error("Not implemented.");
+    throw new Error('Not implemented.');
   }
 
   handlesModel(object: unknown): object is Model {
@@ -81,7 +81,7 @@ type FindAction<C, P extends PunditPolicy<C, unknown, any>[], M> = P extends [
     : R extends PunditPolicy<C, any, any>[]
       ? FindAction<C, R, M>
       : C
-  : "No proper policy registered for handling this model type";
+  : 'No proper policy registered for handling this model type';
 
 /**
  * Helper generic to find a proper `filter()` result for the given
@@ -97,7 +97,7 @@ type FindFilterType<
     : R extends PunditPolicy<C, any, any>[]
       ? FindFilterType<C, R, M>
       : C
-  : "No proper policy registered for handling this model type";
+  : 'No proper policy registered for handling this model type';
 
 /**
  * Helper generic to find a proper `filter()` result for the given
@@ -113,7 +113,7 @@ type FindFilterForType<
     : R extends PunditPolicy<C, any, any, any, any>[]
       ? FindFilterForType<C, R, M>
       : C
-  : "No proper policy registered for handling this model type";
+  : 'No proper policy registered for handling this model type';
 
 export class Pundit<C, P extends PunditPolicy<C, unknown, any, any>[] = []> {
   constructor(private policies: PunditPolicy<C, unknown, any, any>[] = []) {}

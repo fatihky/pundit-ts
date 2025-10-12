@@ -1,20 +1,21 @@
-import { PunditPolicy } from "../dist";
-import type { Context } from "./context";
-import { Comment, Post } from "./entities";
+/** biome-ignore-all lint/correctness/noUnusedFunctionParameters: this is just an example */
+import { PunditPolicy } from '../dist';
+import type { Context } from './context';
+import { Comment, Post } from './entities';
 
 type PostActions =
-  | "create"
-  | "like"
-  | "list"
-  | "publish"
-  | "unlike"
-  | "unpublish";
+  | 'create'
+  | 'like'
+  | 'list'
+  | 'publish'
+  | 'unlike'
+  | 'unpublish';
 
 export class PostPolicy extends PunditPolicy<
   Context,
   Post,
   PostActions,
-  "post filter",
+  'post filter',
   `post filter for ${PostActions}`
 > {
   constructor() {
@@ -30,7 +31,7 @@ export class PostPolicy extends PunditPolicy<
   }
 
   override async filter(context: string) {
-    return "post filter" as const;
+    return 'post filter' as const;
   }
 
   override async filterFor(context: string, action: PostActions) {
@@ -39,17 +40,17 @@ export class PostPolicy extends PunditPolicy<
 }
 
 type CommentActions =
-  | "create"
-  | "like"
-  | "publish"
-  | "report"
-  | "unlike"
-  | "unpublish";
+  | 'create'
+  | 'like'
+  | 'publish'
+  | 'report'
+  | 'unlike'
+  | 'unpublish';
 export class CommentPolicy extends PunditPolicy<
   Context,
   Comment,
   CommentActions,
-  "comment filter",
+  'comment filter',
   `comment filter for ${CommentActions}`
 > {
   constructor() {
@@ -65,7 +66,7 @@ export class CommentPolicy extends PunditPolicy<
   }
 
   override async filter(context: string) {
-    return "comment filter" as const;
+    return 'comment filter' as const;
   }
 
   override async filterFor(context: string, action: CommentActions) {

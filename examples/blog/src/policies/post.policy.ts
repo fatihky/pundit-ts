@@ -1,8 +1,8 @@
-import { PunditPolicy } from "pundit-ts";
-import { Post } from "../models";
-import type { PolicyContext } from "./policy-context";
+import { PunditPolicy } from 'pundit-ts';
+import { Post } from '../models';
+import type { PolicyContext } from './policy-context';
 
-export type PostActions = "create" | "publish" | "unpublish" | "update";
+export type PostActions = 'create' | 'publish' | 'unpublish' | 'update';
 
 export class PostPolicy extends PunditPolicy<PolicyContext, Post, PostActions> {
   constructor() {
@@ -11,10 +11,10 @@ export class PostPolicy extends PunditPolicy<PolicyContext, Post, PostActions> {
 
   authorize(context: PolicyContext, post: Post, action: PostActions): boolean {
     switch (action) {
-      case "create":
-      case "publish":
-      case "unpublish":
-      case "update":
+      case 'create':
+      case 'publish':
+      case 'unpublish':
+      case 'update':
         return this.isAdminOrAuthor(context, post);
     }
   }
