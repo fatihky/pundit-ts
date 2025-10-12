@@ -32,10 +32,16 @@ export abstract class PunditPolicy<
 
   /**
    * Your policy's authorization logic will be implemented in this method.
+   *
+   * If the `object` is `null` then you should authorize
+   * that action to whole entity level (read any Article etc).
+   *
+   * If the `object` is not `null`, the action will be taken on that
+   * specific instance.
    */
   abstract authorize(
     context: Context,
-    object: Model,
+    object: Model | null,
     action: Actions,
   ): Promise<boolean>;
 
