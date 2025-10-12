@@ -1,3 +1,6 @@
+**v0.7.0**
+- `authorize` method accepts `null` as object. So authorization can be performed without a specific entity instance.
+
 **v0.6.0**
 
 - PunditPolicy implementations' `.authorize`, `.filter` and `.filterFor` methods must return promise (aka. must be async)
