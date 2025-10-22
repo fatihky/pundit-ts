@@ -12,6 +12,8 @@ export const punditMatchNothing: unique symbol = Symbol('punditMatchNothing');
 
 export type PunditMatchNothing = typeof punditMatchNothing;
 
+type Constructor<T> = new (...args: any[]) => T;
+
 /**
  * Base class for your policies.
  * Extend this class for each of your entities.
@@ -27,8 +29,9 @@ export abstract class PunditPolicy<
   Actions extends string,
   Filter = unknown,
   FilterFor = Filter,
+  ActionInputs extends Record<Actions, unknown> = { [K in Actions]: Model },
 > {
-  constructor(private cons: new (...args: any[]) => Model) {}
+  constructor(private cons: Constructor<Model>) {}
 
   /**
    * Your policy's authorization logic will be implemented in this method.
@@ -39,10 +42,10 @@ export abstract class PunditPolicy<
    * If the `object` is not `null`, the action will be taken on that
    * specific instance.
    */
-  abstract authorize(
+  abstract authorize<A extends Actions>(
     context: Context,
-    object: Model | null,
-    action: Actions,
+    object: ActionInputs[A],
+    action: A,
   ): Promise<boolean>;
 
   /**
@@ -90,6 +93,33 @@ type FindAction<C, P extends PunditPolicy<C, unknown, any>[], M> = P extends [
   : 'No proper policy registered for handling this model type';
 
 /**
+ * Find a proper action type for the given entity class.
+ */
+type FindActionInput<
+  Context,
+  Policies extends PunditPolicy<Context, unknown, any, any, any, any>[],
+  M,
+  Action,
+> = Policies extends [infer Policy, ...infer Rest]
+  ? Policy extends PunditPolicy<
+      Context,
+      M,
+      infer Actions,
+      any,
+      any,
+      infer ActionInputs
+    >
+    ? Action extends Actions
+      ? ActionInputs[Action]
+      : Rest extends PunditPolicy<Context, any, any>[]
+        ? FindActionInput<Context, Rest, M, Action>
+        : 'Action input type could not be found'
+    : Rest extends PunditPolicy<Context, any, any>[]
+      ? FindActionInput<Context, Rest, M, Action>
+      : Context
+  : 'Action input type could not be found';
+
+/**
  * Helper generic to find a proper `filter()` result for the given
  * entity type.
  */
@@ -121,19 +151,24 @@ type FindFilterForType<
       : C
   : 'No proper policy registered for handling this model type';
 
-export class Pundit<C, P extends PunditPolicy<C, unknown, any, any>[] = []> {
-  constructor(private policies: PunditPolicy<C, unknown, any, any>[] = []) {}
+export class Pundit<
+  Context,
+  Policies extends PunditPolicy<Context, unknown, any, any, unknown>[] = [],
+> {
+  constructor(
+    private policies: PunditPolicy<Context, unknown, any, any, unknown>[] = [],
+  ) {}
 
   /**
    * Register a policy, then, this pundit instance will be able to
    * recognize the entity that policy includes.
    */
   register<M, A extends string, F, FF>(
-    policy: PunditPolicy<C, M, A, F, FF>,
-  ): Pundit<C, [...P, PunditPolicy<C, M, A, F, FF>]> {
+    policy: PunditPolicy<Context, M, A, F, FF>,
+  ): Pundit<Context, [...Policies, PunditPolicy<Context, M, A, F, FF>]> {
     return new Pundit(this.policies.concat(policy)) as unknown as Pundit<
-      C,
-      [...P, PunditPolicy<C, M, A, F, FF>]
+      Context,
+      [...Policies, PunditPolicy<Context, M, A, F, FF>]
     >;
   }
 
@@ -141,20 +176,22 @@ export class Pundit<C, P extends PunditPolicy<C, unknown, any, any>[] = []> {
    * Authorize an action on an instance of any of the register()'ed entities.
    * `action` type will be determined the type of your object's class.
    */
-  async authorize<M>(
-    ctx: C,
-    object: M,
-    action: FindAction<C, P, M>,
+  async authorize<M, A extends FindAction<Context, Policies, M>>(
+    ctx: Context,
+    cons: Constructor<M>,
+    action: A,
+    input: FindActionInput<Context, Policies, M, A>,
   ): Promise<boolean> {
     const policy = this.policies.find(
-      (p): p is PunditPolicy<C, M, typeof action> => p.handlesModel(object),
+      (p): p is PunditPolicy<Context, M, typeof action, any, any, any> =>
+        p.handlesModelConstructor(cons),
     );
 
     if (!policy) {
-      throw new Error(`No policy found for model ${object}`);
+      throw new Error(`No policy found for model ${input}`);
     }
 
-    return await policy.authorize(ctx, object, action);
+    return await policy.authorize(ctx, input, action);
   }
 
   /**
@@ -162,11 +199,18 @@ export class Pundit<C, P extends PunditPolicy<C, unknown, any, any>[] = []> {
    * This filter is supposed to be used in your database queries.
    */
   async filter<M>(
-    context: C,
-    cons: new (...args: any[]) => M,
-  ): Promise<FindFilterType<C, P, M> | typeof punditMatchNothing> {
+    context: Context,
+    cons: Constructor<M>,
+  ): Promise<FindFilterType<Context, Policies, M> | typeof punditMatchNothing> {
     const policy = this.policies.find(
-      (p): p is PunditPolicy<C, M, any, FindFilterType<C, P, M>> => {
+      (
+        p,
+      ): p is PunditPolicy<
+        Context,
+        M,
+        any,
+        FindFilterType<Context, Policies, M>
+      > => {
         return p.handlesModelConstructor(cons);
       },
     );
@@ -182,12 +226,21 @@ export class Pundit<C, P extends PunditPolicy<C, unknown, any, any>[] = []> {
    * Build a filter for specific to an action.
    */
   async filterFor<M>(
-    context: C,
-    cons: new (...args: any[]) => M,
-    action: FindAction<C, P, M>,
-  ): Promise<FindFilterForType<C, P, M> | typeof punditMatchNothing> {
+    context: Context,
+    cons: Constructor<M>,
+    action: FindAction<Context, Policies, M>,
+  ): Promise<
+    FindFilterForType<Context, Policies, M> | typeof punditMatchNothing
+  > {
     const policy = this.policies.find(
-      (p): p is PunditPolicy<C, M, any, FindFilterForType<C, P, M>> => {
+      (
+        p,
+      ): p is PunditPolicy<
+        Context,
+        M,
+        any,
+        FindFilterForType<Context, Policies, M>
+      > => {
         return p.handlesModelConstructor(cons);
       },
     );

@@ -11,13 +11,13 @@ describe('pundit', () => {
 
   it('should authorize post instance', async () => {
     await expect(
-      pundit.authorize('ctx', new Post(), 'like'),
+      pundit.authorize('ctx', Post, 'like', new Post()),
     ).resolves.not.throws(Error);
   });
 
   it('should not authorize if the entity class is not known', async () => {
     await expect(
-      pundit.authorize('ctx', new Like('postLike') as any, 'like'),
+      pundit.authorize('ctx', Like, 'like' as any, new Like('postLike') as any),
     ).rejects.throws(Error, /No policy found for model/);
   });
 
