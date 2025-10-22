@@ -1,3 +1,6 @@
+**v0.8.0**
+- **BREAKING**: `pundit.authorize` method now requires the constructor as argument so we can accept arbitrary input types for each action.
+
 **v0.7.0**
 - `authorize` method accepts `null` as object. So authorization can be performed without a specific entity instance.
 
