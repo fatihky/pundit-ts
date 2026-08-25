@@ -1,3 +1,5 @@
+
+
 # Pundit-TS - Plain Typescript Authorization Library
 
 Pundit-TS is an authorization library highly-inspired by the [pundit](https://github.com/varvet/pundit) gem.
@@ -275,5 +277,5 @@ import { pundit } from "./pundit";
 const ctx = new PolicyContext();
 const post = new Post();
 
-await pundit.authorize(ctx, post, "create");
+await pundit.authorize(ctx, Post, "create", post);
 ```
